@@ -1,13 +1,24 @@
 import { describe, expect, it } from "vitest";
 
-import { isValidDemoTrackingNumber } from "@/lib/flight-tracking";
+import { findDemoTrip, isValidDemoTrackingNumber } from "@/lib/flight-tracking";
 
-describe("demo flight tracking number", () => {
-  it("accepts the supplied tracking number", () => {
-    expect(isValidDemoTrackingNumber("H72389859327")).toBe(true);
+describe("demo flight tracking numbers", () => {
+  it.each(["H72389859327", "890685545HD4", "GH4370868457", "fh3948598014", "QJ4260158457"])(
+    "accepts the supplied tracking number %s",
+    (trackingNumber) => {
+      expect(isValidDemoTrackingNumber(trackingNumber)).toBe(true);
+    },
+  );
+
+  it("rejects an unrelated tracking number", () => {
+    expect(isValidDemoTrackingNumber("not-a-flight-number")).toBe(false);
   });
 
-  it("does not accept another number", () => {
-    expect(isValidDemoTrackingNumber("fh3948598014")).toBe(false);
+  it("matches the new ticket to Kinta Cox", () => {
+    expect(findDemoTrip("890685545HD4")?.traveler).toBe("Kinta Cox");
+  });
+
+  it("accepts case differences and surrounding whitespace", () => {
+    expect(isValidDemoTrackingNumber(" 890685545hd4 ")).toBe(true);
   });
 });
